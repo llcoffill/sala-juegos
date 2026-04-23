@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Contador</title>
+</head>
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        background-color: black;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .numero {
+        font-size: 120px;
+        color: white;
+        cursor: pointer;
+        user-select: none;
+        font-family: Arial, sans-serif;
+    }
+
+    .confetti {
+    position: fixed;
+    top: -10px;
+    width: 10px;
+    height: 10px;
+    opacity: 0.9;
+    animation: fall linear forwards;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh) rotate(360deg);
+    }
+}
+</style>
+<body>
+
+<div id="numero" class="numero">10</div>
+
+</body>
+<script>
+    let numero = 10;
+    const div = document.getElementById("numero");
+    let estado = "contando";
+    // estados: contando → finalizado → celebracion
+
+    function lanzarConfeti(cantidad = 100) {
+        for (let i = 0; i < cantidad; i++) {
+            const confetti = document.createElement("div");
+            confetti.className = "confetti";
+
+            confetti.style.left = Math.random() * 100 + "vw";
+            confetti.style.backgroundColor =
+                `hsl(${Math.random() * 360}, 100%, 50%)`;
+            confetti.style.animationDuration =
+                (2 + Math.random() * 2) + "s";
+
+            document.body.appendChild(confetti);
+            setTimeout(() => confetti.remove(), 4000);
+        }
+    }
+
+    document.body.addEventListener("click", () => {
+
+        if (estado === "contando") {
+            if (numero > 0) {
+                numero--;
+                div.textContent = numero;
+
+                if (numero === 0) {
+                    lanzarConfeti(80);
+                    estado = "finalizado";
+
+                    setTimeout(() => {
+                        div.textContent = "Conteo finalizado!";
+                    }, 1000);
+                }
+            }
+        }
+
+        else if (estado === "finalizado") {
+            estado = "celebracion";
+
+            setTimeout(() => {
+                div.textContent = "¡¡Feliz Año Nuevo Chino!!";
+                div.style.fontSize = "60px";
+                div.style.textAlign = "center";
+
+                lanzarConfeti(150);
+                setInterval(() => lanzarConfeti(80), 2500);
+            }, 1500);
+        }
+    });
+</script>
+
+</html>

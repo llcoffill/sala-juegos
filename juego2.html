@@ -1,0 +1,353 @@
+<!-- 2. Moving Sprite (CSS Positioning and Events)
+
+This exercise teaches coordinate systems and manipulating object properties in real-time.
+• Objective: Move a "character" (a square or image) across the screen using buttons.
+• Tasks:
+    ◦ CSS: Create a <div> representing the player. Use position: absolute; to allow it to move anywhere in its parent container.
+    ◦ JavaScript: Define variables for x and y coordinates.
+    ◦ Events: Create four buttons (Up, Down, Left, Right). Each button should trigger a function that increments or decrements the coordinate variables (Sequence).
+    ◦ Rendering: Inside the function, update the character's style.top and style.left properties to move the object visually. --->
+
+    <!-- Ejercicio 2. -->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Snake Pro</title>
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    background: radial-gradient(circle at center, #1a1a2e, #0f0f1a);
+    font-family: Arial, sans-serif;
+    color:white;
+}
+
+h1{
+    margin:10px;
+}
+
+#scorePanel{
+    display:flex;
+    gap:30px;
+    margin-bottom:10px;
+    font-size:18px;
+}
+
+#gameArea{
+    position:relative;
+    width:600px;
+    height:400px;
+    background:#111;
+    border-radius:15px;
+    border:4px solid #00ffff;
+    box-shadow:0 0 25px #00ffff55;
+    overflow:hidden;
+}
+
+.snake{
+    position:absolute;
+    width:20px;
+    height:20px;
+    background:#8547a8;
+    border-radius:4px;
+}
+
+.food{
+    position:absolute;
+    width:20px;
+    height:20px;
+    background:#ffbb00;
+    border-radius:50%;
+}
+
+.obstacle{
+    position:absolute;
+    width:20px;
+    height:20px;
+    background:#ff0040;
+    border-radius:3px;
+}
+
+#menu{
+    margin-top:15px;
+    text-align:center;
+}
+
+button{
+    padding:10px 20px;
+    margin:5px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+    background:#00ffff;
+    color:black;
+    transition:0.2s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.difficulty button{
+    background:#333;
+    color:white;
+    border:2px solid #00ffff;
+}
+
+.difficulty button.active{
+    background:#00ffff;
+    color:black;
+}
+
+#gameOver{
+    font-size:26px;
+    color:#ff4d4d;
+    display:none;
+    margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<h1>Snake Pro</h1>
+
+<div id="scorePanel">
+    <div id="score">Puntaje: 0</div>
+    <div id="level">Nivel: 1</div>
+</div>
+
+<div id="gameArea"></div>
+
+<div id="menu">
+    <div class="difficulty">
+        <button data-speed="220">Fácil</button>
+        <button data-speed="150" class="active">Medio</button>
+        <button data-speed="100" data-hard="true">Difícil</button>
+    </div>
+
+    <button id="startBtn">Iniciar Juego</button>
+    <button id="restartBtn" style="display:none;">Reiniciar</button>
+
+    <div id="gameOver">GAME OVER</div>
+</div>
+
+<script>
+const gameArea = document.getElementById("gameArea");
+const scoreLabel = document.getElementById("score");
+const levelLabel = document.getElementById("level");
+const startBtn = document.getElementById("startBtn");
+const restartBtn = document.getElementById("restartBtn");
+const gameOverLabel = document.getElementById("gameOver");
+const diffButtons = document.querySelectorAll(".difficulty button");
+
+const size = 20;
+const width = 600;
+const height = 400;
+
+let snake, food, direction, score, level;
+let gameLoop;
+let speed = 150;
+let hardMode = false;
+let obstacles = [];
+
+/* ========================
+   DIFICULTAD
+======================== */
+diffButtons.forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+        diffButtons.forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+
+        speed = parseInt(btn.dataset.speed);
+        hardMode = btn.dataset.hard === "true";
+    });
+});
+
+/* ========================
+   INICIAR JUEGO
+======================== */
+function initGame(){
+    snake = [
+        {x:300,y:200},
+        {x:280,y:200},
+        {x:260,y:200}
+    ];
+    direction = "RIGHT";
+    score = 0;
+    level = 1;
+    obstacles = [];
+
+    scoreLabel.textContent = "Puntaje: 0";
+    levelLabel.textContent = "Nivel: 1";
+    gameOverLabel.style.display = "none";
+    startBtn.style.display = "none";
+    restartBtn.style.display = "none";
+
+    if(hardMode){
+        generateObstacles(6);
+    }
+
+    food = spawnFood();
+    draw();
+
+    clearInterval(gameLoop);
+    gameLoop = setInterval(update, speed);
+}
+
+/* ========================
+   GENERAR COMIDA
+======================== */
+function spawnFood(){
+    let newFood;
+    do{
+        newFood = {
+            x: Math.floor(Math.random()*(width/size))*size,
+            y: Math.floor(Math.random()*(height/size))*size
+        };
+    }while(isOccupied(newFood.x,newFood.y));
+
+    return newFood;
+}
+
+function isOccupied(x,y){
+    for(let s of snake){
+        if(s.x===x && s.y===y) return true;
+    }
+    for(let o of obstacles){
+        if(o.x===x && o.y===y) return true;
+    }
+    return false;
+}
+
+/* ========================
+   OBSTÁCULOS
+======================== */
+function generateObstacles(amount){
+    for(let i=0;i<amount;i++){
+        let obs;
+        do{
+            obs={
+                x:Math.floor(Math.random()*(width/size))*size,
+                y:Math.floor(Math.random()*(height/size))*size
+            };
+        }while(isOccupied(obs.x,obs.y));
+        obstacles.push(obs);
+    }
+}
+
+/* ========================
+   CONTROLES
+======================== */
+document.addEventListener("keydown",e=>{
+    if(e.key==="ArrowUp" && direction!=="DOWN") direction="UP";
+    if(e.key==="ArrowDown" && direction!=="UP") direction="DOWN";
+    if(e.key==="ArrowLeft" && direction!=="RIGHT") direction="LEFT";
+    if(e.key==="ArrowRight" && direction!=="LEFT") direction="RIGHT";
+});
+
+/* ========================
+   UPDATE
+======================== */
+function update(){
+    const head = {...snake[0]};
+
+    if(direction==="UP") head.y-=size;
+    if(direction==="DOWN") head.y+=size;
+    if(direction==="LEFT") head.x-=size;
+    if(direction==="RIGHT") head.x+=size;
+
+    if(head.x<0||head.y<0||head.x>=width||head.y>=height){
+        return endGame();
+    }
+
+    for(let part of snake){
+        if(part.x===head.x && part.y===head.y){
+            return endGame();
+        }
+    }
+
+    for(let obs of obstacles){
+        if(obs.x===head.x && obs.y===head.y){
+            return endGame();
+        }
+    }
+
+    snake.unshift(head);
+
+    if(head.x===food.x && head.y===food.y){
+        score+=100;
+        scoreLabel.textContent="Puntaje: "+score;
+
+        if(score%500===0){
+            level++;
+            levelLabel.textContent="Nivel: "+level;
+            speed-=10;
+            if(speed<60) speed=60;
+            clearInterval(gameLoop);
+            gameLoop=setInterval(update,speed);
+
+            if(hardMode){
+                generateObstacles(2);
+            }
+        }
+
+        food=spawnFood();
+    }else{
+        snake.pop();
+    }
+
+    draw();
+}
+
+/* ========================
+   DRAW
+======================== */
+function draw(){
+    gameArea.innerHTML="";
+
+    const foodDiv=document.createElement("div");
+    foodDiv.className="food";
+    foodDiv.style.left=food.x+"px";
+    foodDiv.style.top=food.y+"px";
+    gameArea.appendChild(foodDiv);
+
+    snake.forEach(s=>{
+        const div=document.createElement("div");
+        div.className="snake";
+        div.style.left=s.x+"px";
+        div.style.top=s.y+"px";
+        gameArea.appendChild(div);
+    });
+
+    obstacles.forEach(o=>{
+        const div=document.createElement("div");
+        div.className="obstacle";
+        div.style.left=o.x+"px";
+        div.style.top=o.y+"px";
+        gameArea.appendChild(div);
+    });
+}
+
+/* ========================
+   GAME OVER
+======================== */
+function endGame(){
+    clearInterval(gameLoop);
+    gameOverLabel.style.display="block";
+    restartBtn.style.display="inline-block";
+}
+
+startBtn.addEventListener("click",initGame);
+restartBtn.addEventListener("click",initGame);
+</script>
+
+</body>
+</html>

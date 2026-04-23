@@ -1,0 +1,168 @@
+<!-- 1. The Digital Vault (Selection and Input) 
+
+This exercise focuses on HTML forms and JavaScript selection logic to create a simple security-based game.
+• Objective: Create a game where the player must guess a secret password to "open a vault."
+• Tasks:
+    ◦ HTML: Use a <input type="text"> for the password entry and a <button> to submit.
+    ◦ JavaScript: Create a function that is triggered by the onClick event of the button.
+    ◦ Logic: Use an if/else statement (Selection) to compare the user's input with a pre-defined "secret" string.
+    ◦ Feedback: If the password is correct, use the Document Object Model (DOM) to change the text of a <div> or <label> to say "Access Granted".
+
+2. Moving Sprite (CSS Positioning and Events)
+
+This exercise teaches coordinate systems and manipulating object properties in real-time.
+• Objective: Move a "character" (a square or image) across the screen using buttons.
+• Tasks:
+    ◦ CSS: Create a <div> representing the player. Use position: absolute; to allow it to move anywhere in its parent container.
+    ◦ JavaScript: Define variables for x and y coordinates.
+    ◦ Events: Create four buttons (Up, Down, Left, Right). Each button should trigger a function that increments or decrements the coordinate variables (Sequence).
+    ◦ Rendering: Inside the function, update the character's style.top and style.left properties to move the object visually.
+
+3. The Random Collector (Game Loops and Randomness)
+
+This exercise introduces the Game Loop, which is the heart of real-time applications.
+• Objective: A "collectible" item appears at a random location, and the player must click it before it moves.
+• Tasks:
+    ◦ Logic: Use JavaScript's math functions to generate random coordinates within the width and height of the game area.
+    ◦ The Game Loop: Implement a loop using setInterval (similar to a Timer) that relocates the item every few seconds.
+    ◦ Interaction: Use the onClick event on the item. If the player clicks it, increment a score variable (Iteration/Repetition) and display it in an HTML element.
+    ◦ Visuals: Use CSS to change the item's background color or shape whenever it teleports to make it more noticeable.
+
+4. "Space Invasor" Prototype (Collision and Complexity)
+
+This exercise combines multiple entities and checks for collisions, a fundamental aspect of game physics.
+• Objective: Create a player that moves horizontally and a "bullet" that moves vertically to hit an enemy.
+• Tasks:
+    ◦ Architecture: Define different classes or objects for the Player, Bullet, and Enemy.
+    ◦ Movement: The enemy should move automatically from left to right. When it hits the "wall" (the edge of the screen), it should reverse its direction.
+    ◦ Collision Detection: In each iteration of your game loop, check if the coordinates of the bullet overlap with the enemy.
+    ◦ Game State: If a collision is detected, trigger a "Game Over" or "Victory" state by stopping the loop and displaying a message. -->
+
+<!-- Ejercicio 1    -->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Juego del Bóveda Digital</title>
+  
+    <style>
+ body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+
+    background-image: url("bovedacerrada.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#vault {
+    width: 420px;
+    padding: 25px;
+
+    background: rgba(0, 0, 0, 0.75);
+    border-radius: 18px;
+
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+}
+
+
+
+#vault::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 0;
+}
+
+
+#vault > * {
+    position: relative;
+    z-index: 1;
+    color: white;
+}
+
+
+
+input, button {
+    margin-top: 10px;
+    padding: 8px;
+    width: 100%;
+    border-radius: 6px;
+    border: none;
+}
+
+button {
+    background-color: #444;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #666;
+}
+
+#message {
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+input {
+    background: white;
+    color: black;
+}
+
+#passwordInput {
+    width: 90%;          
+    margin: 15px auto;  
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    display: block;
+    color: black;
+    background-color: white;
+}
+
+
+
+    </style>
+</head>
+<body>
+    <div id="vault">
+        <h2>Introduce la contraseña para abrir la bóveda</h2>
+        <input type="text" id="passwordInput" placeholder="Contraseña">
+        <button id="submitBtn">Abrir Bóveda</button>
+        <div id="message"></div>
+    </div>
+
+    <script>
+   const secretPassword = "abretesesamo";
+const submitBtn = document.getElementById("submitBtn");
+const passwordInput = document.getElementById("passwordInput");
+const messageDiv = document.getElementById("message");
+const vault = document.getElementById("vault");
+
+submitBtn.addEventListener("click", () => {
+    const userInput = passwordInput.value;
+
+    if (userInput === secretPassword) {
+        messageDiv.textContent = "Acceso Concedido";
+        messageDiv.style.color = "lightgreen";
+
+        document.body.style.backgroundImage = 'url("bovedaabierta.jpg")';
+
+    } else {
+        messageDiv.textContent = "Acceso Denegado";
+        messageDiv.style.color = "red";
+    }
+});
+    </script>
+</body>
+</html>

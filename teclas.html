@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Teclas presionadas</title>
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            background-color: black;
+            color: white;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            font-family: Arial, sans-serif;
+        }
+
+        .texto {
+            font-size: 40px;
+            text-align: center;
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+
+<div id="texto" class="texto">
+    Presiona cualquier tecla
+</div>
+
+<script>
+    const texto = document.getElementById("texto");
+
+    document.addEventListener("keydown", (evento) => {
+        texto.textContent = `Se ha presionado la tecla "${evento.key}"`;
+    });
+</script>
+
+</body>
+</html>
